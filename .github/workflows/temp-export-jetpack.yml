@@ -1,0 +1,26 @@
+name: Temporary save export
+on:
+  push:
+    paths:
+      - '.github/workflows/temp-export-jetpack.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package save
+        run: |
+          test -f GTASAsf5.b
+          mkdir -p export
+          cp GTASAsf5.b export/GTASAsf5.b
+          cd export
+          zip -9 ../GTASAsf5-export.zip GTASAsf5.b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jetpack-save-export
+          path: GTASAsf5-export.zip
+          retention-days: 1
