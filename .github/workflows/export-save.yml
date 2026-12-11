@@ -1,8 +1,8 @@
 name: Temporary save export
 on:
   push:
-    paths:
-      - ".github/workflows/export-save.yml"
+    branches:
+      - main
 permissions:
   contents: read
   actions: write
