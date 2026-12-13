@@ -1,0 +1,23 @@
+name: Temporary ChatGPT file transfer
+on:
+  push:
+    paths:
+      - ".chatgpt-transfer-trigger"
+      - ".github/workflows/chatgpt-file-transfer-20261213.yml"
+  workflow_dispatch:
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package requested save
+        run: |
+          mkdir -p transfer
+          cp GTASAsf5.b transfer/GTASAsf5.b
+          cd transfer
+          zip -9 ../gtasa-save-transfer.zip GTASAsf5.b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-file-transfer
+          path: gtasa-save-transfer.zip
+          retention-days: 1
