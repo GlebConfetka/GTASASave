@@ -5,6 +5,7 @@ on:
       - main
     paths:
       - ".github/workflows/chatgpt-file-transfer-20261213.yml"
+      - ".chatgpt-transfer-trigger"
 permissions:
   contents: read
 jobs:
