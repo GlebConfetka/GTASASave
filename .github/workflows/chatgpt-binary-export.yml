@@ -1,0 +1,34 @@
+name: ChatGPT binary export
+on:
+  push:
+    paths:
+      - '.chatgpt-temp/*.base64'
+      - '.github/workflows/chatgpt-binary-export.yml'
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode saves
+        run: |
+          mkdir -p out
+          for f in .chatgpt-temp/*.base64; do
+            n=$(basename "$f" .base64)
+            n=${n%_}
+            n=${n//_/[}
+            # explicit mappings avoid filename ambiguity
+            case "$f" in
+              *GTASAsf9_1_.b.base64) out/GTASAsf9_1_.b ;;
+              *GTASAsf10_1_.b.base64) out/GTASAsf10_1_.b ;;
+            esac
+          done
+          base64 -d .chatgpt-temp/GTASAsf9_1_.b.base64 > out/GTASAsf9_1_.b
+          base64 -d .chatgpt-temp/GTASAsf10_1_.b.base64 > out/GTASAsf10_1_.b
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtasasaves-export
+          path: out/*
+          retention-days: 1
