@@ -14,19 +14,10 @@ jobs:
       - name: Decode saves
         run: |
           mkdir -p out
-          for f in .chatgpt-temp/*.base64; do
-            n=$(basename "$f" .base64)
-            n=${n%_}
-            n=${n//_/[}
-            # explicit mappings avoid filename ambiguity
-            case "$f" in
-              *GTASAsf9_1_.b.base64) out/GTASAsf9_1_.b ;;
-              *GTASAsf10_1_.b.base64) out/GTASAsf10_1_.b ;;
-            esac
-          done
           base64 -d .chatgpt-temp/GTASAsf9_1_.b.base64 > out/GTASAsf9_1_.b
           base64 -d .chatgpt-temp/GTASAsf10_1_.b.base64 > out/GTASAsf10_1_.b
-          ls -l out
+          test $(stat -c%s out/GTASAsf9_1_.b) -eq 195000
+          test $(stat -c%s out/GTASAsf10_1_.b) -eq 195000
       - uses: actions/upload-artifact@v4
         with:
           name: gtasasaves-export
