@@ -1,0 +1,40 @@
+name: Temporary ChatGPT binary export
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".chatgpt-temp/GTASAsf5.b.base64"
+      - ".github/workflows/chatgpt-temp-export.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify save
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p export
+          base64 --decode .chatgpt-temp/GTASAsf5.b.base64 > export/GTASAsf5.b
+          sha256sum export/GTASAsf5.b
+          python - <<'PY'
+          import hashlib
+          p = "export/GTASAsf5.b"
+          data = open(p, "rb").read()
+          blob = b"blob " + str(len(data)).encode() + b"\\0" + data
+          print("SIZE_BYTES", len(data))
+          print("GIT_BLOB_SHA1", hashlib.sha1(blob).hexdigest())
+          print("SHA256", hashlib.sha256(data).hexdigest())
+          PY
+          cd export
+          zip -q ../GTASAsf5-export.zip GTASAsf5.b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: temporary-GTASAsf5-b-export
+          path: GTASAsf5-export.zip
+          retention-days: 1
