@@ -1,0 +1,25 @@
+name: Temporary screenshot export
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/chatgpt-screenshot-export.yml"
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and decode screenshot
+        run: |
+          mkdir -p export
+          cat .chatgpt-temp/screenshot16.parts/part-*.txt | base64 -d > "export/Снимок экрана (16).png"
+          test -s "export/Снимок экрана (16).png"
+          sha256sum "export/Снимок экрана (16).png"
+          zip -j screenshot-export.zip "export/Снимок экрана (16).png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshot16-export
+          path: screenshot-export.zip
+          retention-days: 1
