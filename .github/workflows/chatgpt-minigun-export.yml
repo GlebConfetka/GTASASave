@@ -1,0 +1,24 @@
+name: Temporary GTA save export
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/chatgpt-minigun-export.yml"
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download original save
+        run: |
+          curl -fL "https://raw.githubusercontent.com/GlebConfetka/GTASASave/main/GTASAsf5.b" -o GTASAsf5.b
+          test -s GTASAsf5.b
+          wc -c GTASAsf5.b
+          sha256sum GTASAsf5.b
+          zip -j gta-save.zip GTASAsf5.b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gta-save-export
+          path: gta-save.zip
+          retention-days: 1
