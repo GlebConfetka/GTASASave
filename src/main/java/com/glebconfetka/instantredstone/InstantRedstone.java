@@ -1,7 +1,6 @@
 package com.glebconfetka.instantredstone;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.world.level.block.Block;
 
 import java.util.Locale;
@@ -11,7 +10,11 @@ public final class InstantRedstone implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ServerTickEvents.START_WORLD_TICK.register(world -> currentGameTime = world.getGameTime());
+        // LevelTicksMixin captures the active world's game time.
+    }
+
+    public static void updateCurrentGameTime(long gameTime) {
+        currentGameTime = gameTime;
     }
 
     public static long currentGameTime() {
