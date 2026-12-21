@@ -1,0 +1,25 @@
+name: Temporary current GTASAsf5 export
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".chatgpt-temp/chatgpt-current-20261221.b64"
+      - ".github/workflows/chatgpt-current-export-20261221.yml"
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify exact GitHub save
+        run: |
+          mkdir -p export
+          base64 -d .chatgpt-temp/chatgpt-current-20261221.b64 > export/GTASAsf5.b
+          test "$(stat -c%s export/GTASAsf5.b)" -eq 195000
+          sha256sum export/GTASAsf5.b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtasasf5-current-exact
+          path: export/GTASAsf5.b
+          retention-days: 1
