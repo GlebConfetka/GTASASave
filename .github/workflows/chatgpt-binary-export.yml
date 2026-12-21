@@ -2,7 +2,7 @@ name: ChatGPT binary export
 on:
   push:
     paths:
-      - 'GTASAsf5.b'
+      - '.chatgpt-temp/*.base64'
       - '.github/workflows/chatgpt-binary-export.yml'
 permissions:
   contents: read
@@ -11,13 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare save
+      - name: Decode saves
         run: |
           mkdir -p out
-          cp GTASAsf5.b out/GTASAsf5.b
-          test $(stat -c%s out/GTASAsf5.b) -eq 195000
+          base64 -d .chatgpt-temp/GTASAsf9_1_.b.base64 > out/GTASAsf9_1_.b
+          base64 -d .chatgpt-temp/GTASAsf10_1_.b.base64 > out/GTASAsf10_1_.b
+          test $(stat -c%s out/GTASAsf9_1_.b) -eq 195000
+          test $(stat -c%s out/GTASAsf10_1_.b) -eq 195000
       - uses: actions/upload-artifact@v4
         with:
-          name: gtasasf5-current
-          path: out/GTASAsf5.b
+          name: gtasasaves-export
+          path: out/*
           retention-days: 1
