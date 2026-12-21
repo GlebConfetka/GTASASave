@@ -1,7 +1,7 @@
 name: Build Instant Redstone for Minecraft 26.2
 on:
   push:
-    branches: [chatgpt-redstone-build]
+    branches: [main]
     paths:
       - ".github/workflows/instant-redstone-build.yml"
       - "build.gradle"
