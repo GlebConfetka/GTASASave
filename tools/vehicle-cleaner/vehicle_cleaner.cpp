@@ -53,14 +53,12 @@ static void VehicleCleaner_Init() {
         return;
     }
 
-    if (!aml->Hook(game, reinterpret_cast<void*>(address),
+    if (!aml->Hook(reinterpret_cast<void*>(address),
+                   reinterpret_cast<void*>(&MakeDirty_NoDirt),
                    reinterpret_cast<void**>(&g_originalMakeDirty))) {
         LOGE("Hook installation failed");
         return;
     }
 
-    // The AML Hook API installs the replacement through the standard hook interface.
-    // The replacement address is supplied as the second argument; re-install with the
-    // actual replacement target if the API's hook signature expects it.
     LOGI("Vehicle dirt prevention hook installed at %p", reinterpret_cast<void*>(address));
 }
