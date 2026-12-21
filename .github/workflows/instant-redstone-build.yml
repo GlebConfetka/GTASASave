@@ -24,6 +24,19 @@ jobs:
           gradle-version: '9.9.0'
       - name: Build mod
         run: gradle build --no-daemon --stacktrace
+      - name: Smoke-test Fabric server startup
+        run: |
+          mkdir -p run/server
+          printf 'eula=true\n' > run/eula.txt
+          printf 'eula=true\n' > run/server/eula.txt
+          set +e
+          timeout 60s gradle runServer --no-daemon --args="nogui" > smoke-test.log 2>&1
+          status=$?
+          set -e
+          cat smoke-test.log
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then exit "$status"; fi
+          grep -q "Done (" smoke-test.log
+          grep -qi "instantredstone" smoke-test.log
       - name: Show build outputs
         run: |
           find build/libs -maxdepth 1 -type f -printf '%f %s bytes\n'
