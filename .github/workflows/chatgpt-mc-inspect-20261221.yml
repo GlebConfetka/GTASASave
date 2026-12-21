@@ -12,11 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
-      - name: Download Minecraft 26.2 server
+      - name: Download and inspect Minecraft 26.2
         run: |
           set -euo pipefail
           URL=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[] | select(.id=="26.2") | .url')
@@ -24,9 +24,7 @@ jobs:
           SERVER=$(jq -r '.downloads.server.url' version.json)
           curl -fsSL "$SERVER" -o server.jar
           unzip -p server.jar META-INF/versions/26.2/server-26.2.jar > inner.jar
-          echo "Server jar ready: $(stat -c%s inner.jar)"
-          javap -classpath inner.jar -p -c net.minecraft.world.level.Level > Level.javap
-          javap -classpath inner.jar -p net.minecraft.world.ticks.LevelTicks > LevelTicks.javap
-          grep -n -A35 -B5 'scheduleTick' Level.javap || true
-          echo "=== LevelTicks methods ==="
-          cat LevelTicks.javap
+          for C in net.minecraft.world.ticks.ScheduledTick net.minecraft.world.ticks.LevelTicks net.minecraft.world.ticks.LevelChunkTicks net.minecraft.world.level.Level net.minecraft.world.level.block.RepeaterBlock net.minecraft.world.level.block.ComparatorBlock; do
+            echo "========== $C =========="
+            javap -classpath inner.jar -p -c "$C" | grep -E -A28 -B5 'ScheduledTick\(|schedule\(|scheduleTick|triggerTick|tick\(' || true
+          done
