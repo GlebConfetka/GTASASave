@@ -1,0 +1,37 @@
+name: Build Instant Redstone 26.2 from work branch
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/instant-redstone-build-from-branch.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chatgpt-redstone-build
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - name: Build mod
+        run: gradle build --no-daemon
+      - name: Inspect scheduled tick class and build output
+        run: |
+          echo "=== ScheduledTick mixin target ==="
+          find ~/.gradle/caches -name '*26.2*.jar' | head -10
+          echo "=== Build outputs ==="
+          find build/libs -maxdepth 1 -type f -printf '%f %s bytes\n'
+          sha256sum build/libs/*.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instant-redstone-minecraft-26.2
+          path: build/libs/instant-redstone-*.jar
+          if-no-files-found: error
+          retention-days: 7
