@@ -1,0 +1,27 @@
+name: Temporary GTA save export
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".chatgpt-temp/GTASAsf5-10.b.base64"
+      - ".github/workflows/chatgpt-export-gtasasf5-10.yml"
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify save
+        run: |
+          mkdir -p export
+          base64 -d ".chatgpt-temp/GTASAsf5-10.b.base64" > "export/GTASAsf5(10).b"
+          test -s "export/GTASAsf5(10).b"
+          sha256sum "export/GTASAsf5(10).b" | tee export/SHA256.txt
+          wc -c "export/GTASAsf5(10).b"
+      - name: Upload original binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta-save-export-temp
+          path: export/
+          retention-days: 1
