@@ -24,3 +24,4 @@ jobs:
           name: andromada-binary-export
           path: andromada-export.zip
           retention-days: 1
+
